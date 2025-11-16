@@ -1,6 +1,9 @@
 
 import { useState, useEffect } from 'react'
 import { supabase } from './util/supabase'
+import Api from './Api'
+import './App.css'
+
 
 function App() {
   const [todos, setTodos] = useState([])
@@ -8,8 +11,13 @@ function App() {
   useEffect(() => {
     async function getTodos() {
       console.log('Fetching from ctp table...')
-      const { data: todos, error, status, statusText } = await supabase.from('ctp').select('*')
-      
+      const { data: todos, error, status, statusText } = await supabase.
+      from('ctp').
+      select('*').
+      order(['mesa','deputado'])
+      //order([{column:'deputado'},{column:'role'}])
+
+
       console.log('Data:', todos)
       console.log('Error:', error)
       console.log('Status:', status, statusText)
@@ -25,12 +33,13 @@ function App() {
 
     getTodos()
   }, [])
-
+  let h = " "
   return (
     <div>
+      <Api />
       {todos.map((todo) => (
         <li key={todo.id}>
-          {todo.deputado} - Licenciado: {todo.licenciado ? 'Sim' : 'Não'}
+          <a href={todo.link} target="blank">{todo.deputado}</a> - {todo.sigla}{todo.role? h : "" }<span class="role">{todo.role}</span><span class="lic">{todo.licenciado? " LICENCIADO" : "" }</span>
         </li>
       ))}
     </div>
